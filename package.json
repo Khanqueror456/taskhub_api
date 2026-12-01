@@ -1,8 +1,11 @@
 {
   "name": "taskhub_api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Multi-tenant SaaS backend: JWT auth, RBAC, audit logs, Redis, BullMQ, Docker, CI/CD",
+  "private": true,
   "main": "index.js",
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/Khanqueror456/taskhub_api.git" },
   "directories": {
     "test": "tests"
   },
@@ -36,9 +39,9 @@
     "postman:build" : "tsx scripts/build-postman.ts",
     "tour" : "npx --yes newman run postman/taskhub-tour.postman_collection.json -- env-var baseUrl=http://localhost:3000"
   },
-  "keywords": [],
+  "keywords": ["nodejs", "typescript", "express", "postgresql", "prisma", "redis", "bullmq", "multi-tenant", "rbac", "jwt"],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",

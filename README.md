@@ -1,6 +1,6 @@
 # TaskHub API
 
-![CI](https://github.com/Khanqueror456/taskhub-api/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Khanqueror456/taskhub_api/actions/workflows/ci.yml/badge.svg)
 
 A **multi-tenant SaaS backend** for team project and task management. Many organizations share one
 database with strict data isolation. Built to demonstrate production-grade backend engineering:

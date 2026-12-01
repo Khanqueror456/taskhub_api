@@ -2,9 +2,15 @@ x-app-env: &app-env
   NODE_ENV: production
   DATABASE_URL: postgresql://taskhub:taskhub@postgres:5432/taskhub
   REDIS_URL: redis://redis:6379
+  # Defaults let a fresh clone start with zero configuration. They are for local evaluation
+  # ONLY: set real values (in .env or the environment) before deploying anywhere.
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-only-access-secret-replace-before-deploying-0123456789}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-only-refresh-secret-replace-before-deploying-0123456789}
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
   APP_URL: http://localhost:3000
+  # Add here any other variable your src/config/env.ts requires (for example AI provider keys),
+  # with a default, so the stack still starts without a .env file.
 
 services:
   postgres:
@@ -34,13 +40,10 @@ services:
     image: axllent/mailpit
     ports: ["1025:1025", "8025:8025"]
 
-  # ---- the application, started with: docker compose --profile app up --build ----
   migrate:
-    profiles: ["app"]
     build: .
     image: taskhub-api:local
     command: ["npx", "prisma", "migrate", "deploy"]
-    env_file: .env
     environment: *app-env
     healthcheck:
       disable: true
@@ -50,13 +53,11 @@ services:
     restart: "no"
 
   api:
-    profiles: ["app"]
     build: .
     image: taskhub-api:local
     init: true
     ports: ["3000:3000"]
-    env_file: .env # secrets such as the JWT keys come from here
-    environment: *app-env # inside Docker the hosts are service names, not localhost
+    environment: *app-env
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -64,15 +65,13 @@ services:
         condition: service_healthy
 
   worker:
-    profiles: ["app"]
     build: .
     image: taskhub-api:local
     init: true
     command: ["node", "dist/worker.js"]
-    env_file: .env
     environment: *app-env
     healthcheck:
-      disable: true # the image's health check probes the HTTP port, which the worker doesn't have
+      disable: true # the image's health check probes the HTTP port, which the worker does not have
     depends_on:
       migrate:
         condition: service_completed_successfully

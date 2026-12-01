@@ -5,6 +5,7 @@ x-app-env: &app-env
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
   APP_URL: http://localhost:3000
+  GROQ_API_KEY : ${GROQ_API_KEY:-dev-only-groq-key}
 
 services:
   postgres:
@@ -40,7 +41,6 @@ services:
     build: .
     image: taskhub-api:local
     command: ["npx", "prisma", "migrate", "deploy"]
-    env_file: .env
     environment: *app-env
     healthcheck:
       disable: true
@@ -55,7 +55,6 @@ services:
     image: taskhub-api:local
     init: true
     ports: ["3000:3000"]
-    env_file: .env # secrets such as the JWT keys come from here
     environment: *app-env # inside Docker the hosts are service names, not localhost
     depends_on:
       migrate:
@@ -69,7 +68,6 @@ services:
     image: taskhub-api:local
     init: true
     command: ["node", "dist/worker.js"]
-    env_file: .env
     environment: *app-env
     healthcheck:
       disable: true # the image's health check probes the HTTP port, which the worker doesn't have

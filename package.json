@@ -29,7 +29,12 @@
     "worker": "node dist/worker.js",
     "docs:export": "tsx scripts/export-openapi.ts",
     "docker:build": "docker build -t taskhub-api:local .",
-    "docker:up": "docker compose --profile app up --build"
+    "docker:up": "docker compose --profile app up --build",
+    "infra" : "docker compose up -d postgres redis mailpit",
+    "infra:down" : "docker compose down",
+    "stack" : "dockerk compose up --build",
+    "postman:build" : "tsx scripts/build-postman.ts",
+    "tour" : "npx --yes newman run postman/taskhub-tour.postman_collection.json -- env-var baseUrl=http://localhost:3000"
   },
   "keywords": [],
   "author": "",

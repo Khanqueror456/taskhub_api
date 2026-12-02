@@ -17,26 +17,25 @@ COPY prisma.config.ts ./
 RUN npm ci
 COPY tsconfig*.json ./
 COPY src ./src
-RUN npx prisma generate
+RUN npx prisma generate   # redundant with postinstall, but harmless
 RUN npm run build
 
-# ---- prod-deps: only what the running app needs ----
+# ---- prod-deps: only what the running app needs (including the Prisma CLI) ----
 FROM base AS prod-deps
 ARG DATABASE_URL="postgresql://build:build@localhost:5432/build"
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 COPY prisma.config.ts ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 # ---- runner: the final image ----
 FROM base AS runner
 ENV NODE_ENV=production
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
-# Copy Prisma CLI + engines from build so `prisma migrate deploy` works without devDependencies
-COPY --from=build --chown=node:node /app/node_modules/prisma ./node_modules/prisma
-COPY --from=build --chown=node:node /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=build --chown=node:node /app/dist ./dist
+# package.json must be present: its "type": "module" makes dist/*.js load as ES modules
 COPY --chown=node:node package.json ./
+# prisma/ and its config let this same image run `prisma migrate deploy`
 COPY --chown=node:node prisma ./prisma
 COPY --chown=node:node prisma.config.ts ./
 

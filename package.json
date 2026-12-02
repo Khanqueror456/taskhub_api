@@ -35,7 +35,7 @@
     "docker:up": "docker compose --profile app up --build",
     "infra" : "docker compose up -d postgres redis mailpit",
     "infra:down" : "docker compose down",
-    "stack" : "dockerk compose up --build",
+    "stack" : "docker compose up --build",
     "postman:build" : "tsx scripts/build-postman.ts",
     "tour" : "npx --yes newman run postman/taskhub-tour.postman_collection.json -- env-var baseUrl=http://localhost:3000"
   },
